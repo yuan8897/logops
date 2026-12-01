@@ -1,0 +1,12 @@
+.env
+.state/
+data/logs/*
+!data/logs/.gitkeep
+out/*
+!out/.gitkeep
+/evidence/
+*.tar
+*.tar.gz
+data/backups/*
+!data/backups/.gitkeep
+data/logs/container/
