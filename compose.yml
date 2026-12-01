@@ -1,0 +1,65 @@
+services:
+  web:
+    build:
+      context: .
+      args:
+        BASE_IMAGE: ${BASE_IMAGE:?run init.sh first}
+        CONTAINER_PORT: ${CONTAINER_PORT:?required}
+    image: ${IMAGE_NAME:?required}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      CONTAINER_PORT: ${CONTAINER_PORT:?required}
+      NGINX_ENVSUBST_OUTPUT_DIR: /tmp/nginx
+      NGINX_ENVSUBST_FILTER: ^CONTAINER_PORT$
+    ports:
+      - "${WEB_BIND:?required}:${WEB_PORT:?required}:${CONTAINER_PORT:?required}"
+    volumes:
+      - ./data/logs:/data/logs:ro
+      - ./out:/usr/share/nginx/html:ro
+      - ./conf:/etc/nginx/templates:ro
+    networks:
+      - logops
+    healthcheck:
+      test: ["CMD-SHELL", "if command -v wget >/dev/null 2>&1; then wget -q -O /dev/null http://127.0.0.1:$${CONTAINER_PORT}/healthz; else curl -fsS -o /dev/null http://127.0.0.1:$${CONTAINER_PORT}/healthz; fi"]
+      interval: 5s
+      timeout: 3s
+      start_period: 5s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+  db:
+    image: ${DB_IMAGE:?required}
+    user: postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER:?required}
+      POSTGRES_DB: ${DB_NAME:?required}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?required}
+      DB_PORT: ${DB_PORT:?required}
+    command: ["postgres", "-p", "${DB_PORT:?required}"]
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    networks:
+      - logops
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -p $${DB_PORT} -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      start_period: 5s
+      retries: 10
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+networks:
+  logops:
+    driver: bridge
+volumes:
+  db-data:

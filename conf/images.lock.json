@@ -1,0 +1,16 @@
+{
+  "nginx": {
+    "reference": "nginx:1.30.7-alpine",
+    "official_index_digest": "sha256:caf4e1e032a20f9c3c5e28fc7f25ffd768ad8677b4975c54193075997b3a97e3",
+    "amd64_manifest": "sha256:4d1d4ce08432dc7dfe4af762cb224ce6b5273ae878f41e020ea2425d02ea91a4",
+    "config_digest": "sha256:d5f49e5ab196322ceaca86fd802279f6ace122b19c43fa67d80b029f23936f53",
+    "archive_sha256": "d5aad54bef609a964aab084a2a7ea4e9f351cd03fca8b0473e1c7eee1e129f32"
+  },
+  "postgres": {
+    "reference": "postgres:16.16-alpine",
+    "official_index_digest": "sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d",
+    "amd64_manifest": "sha256:9d9e487c1bd6413c52ccb3c02f46c8e37fa1e1d1a32a84519eb4e68d0ad1da30",
+    "config_digest": "sha256:a3c40a6a77a9a545ed6d766860c45f82ab8bc254148266e56c4139f91beec635",
+    "archive_sha256": "3f63edf4a3aab2ea14ec3a61a767ae2c5311ebda65e9189eb5483f9ae6e98732"
+  }
+}
