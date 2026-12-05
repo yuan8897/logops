@@ -1,0 +1,8 @@
+# User crontab, not /etc/crontab: there is no username column.
+# Replace /ABS/PATH/logops with the repository's real absolute Linux path.
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+# @reboot is unnecessary: Docker + restart:unless-stopped handle recovery.
+*/5 * * * * /bin/bash /ABS/PATH/logops/check.sh >> /ABS/PATH/logops/out/check-cron.log 2>&1
+0 2 * * * /usr/bin/flock -n /ABS/PATH/logops/.state/daily.lock /bin/bash /ABS/PATH/logops/tools/daily-report.sh >> /ABS/PATH/logops/out/report-cron.log 2>&1
+10 2 * * * /bin/bash /ABS/PATH/logops/tools/database.sh backup >> /ABS/PATH/logops/out/backup-cron.log 2>&1
