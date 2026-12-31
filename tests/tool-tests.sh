@@ -12,6 +12,21 @@ expect() {
     [[ "$got" == "$wanted" ]] || { cat "$work/stderr" >&2; printf 'FAIL expected=%s actual=%s\n' "$wanted" "$got" >&2; exit 1; }
 }
 for tool in "$ROOT"/tools/*.sh; do expect 0 bash "$tool" --help; done
+expect 2 bash "$ROOT/deploy.sh" --offline
+expect 2 bash "$ROOT/deploy.sh" --offline --unknown
+expect 2 bash "$ROOT/tools/timers.sh" unknown
+# A damaged archive must fail before invoking Docker or changing any settings.
+mkdir -p "$work/.state"
+printf 'damaged archive' > "$work/damaged.tar.gz"
+expect 1 bash -c '
+    source "$1/lib/common.sh"
+    source "$1/lib/offline.sh"
+    ROOT=$2
+    docker() { touch "$ROOT/docker-called"; return 1; }
+    prepare_offline_images "$ROOT/damaged.tar.gz"
+' bash "$ROOT" "$work"
+[[ ! -e "$work/docker-called" && ! -e "$work/.env" ]]
+if [[ "$(uname -sm)" == "Linux x86_64" ]]; then grep -q SHA-256 "$work/stderr"; fi
 expect 2 bash "$ROOT/tools/database.sh"
 expect 2 bash "$ROOT/tools/database.sh" restore --file
 expect 2 bash "$ROOT/tools/verify-metrics.sh" --log

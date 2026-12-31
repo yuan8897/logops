@@ -12,7 +12,12 @@ printf '\n磁盘：\n'; df -h "$ROOT"
 printf '\n内存：\n'; free -h
 printf '\nNginx进程：\n'; ps -ef | grep_allow_empty '[n]ginx'
 printf '\n发布端口：\n'; ss -ltn "sport = :$WEB_PORT"
-printf '\n系统服务：\n'; systemctl is-active docker cron
+printf '\n系统服务：\n'; need_docker
+if command -v systemctl >/dev/null && [[ -d /run/systemd/system ]]; then
+    systemctl is-active docker || log '请核对 Docker 服务名称'
+    if systemctl is-active --quiet cron; then log 'cron 服务运行中'; fi
+    bash "$ROOT/tools/timers.sh" status || log '可选 systemd 定时器未全部启用，请按实际调度方式核对'
+fi
 printf '\nDocker容器：\n'; docker ps --filter "label=com.docker.compose.project=$COMPOSE_PROJECT_NAME"
 printf '\n运行日志：\n'; dc logs --no-color --tail 8 web db
 printf '\n实际挂载：\n'; docker inspect "$(web_id)" --format '{{json .Mounts}}'
